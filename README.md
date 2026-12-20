@@ -1,4 +1,4 @@
-# Detection Engineering Practice: TryHackMe Detectmate Notes
+# Detection Engineering Practice: TryHackMe Detectmare Notes
 
 Sigma rules and notes from working through the TryHackMe **<room name>** room on detection engineering. The scenario is a fictional APT21 intrusion; the rules practice writing, tuning, and reviewing detections as code.
 
