@@ -1,0 +1,40 @@
+title: Signed Binary Proxy Execution of NetTraveler Dropper
+id: 3f9a2b10-1e44-4a2b-9b0a-1a2b3c4d5e07
+status: experimental
+description: Detects APT21 using signed Windows binaries to proxy execute the NetTraveler loader from a non-standard path.
+author: rohith-nair
+
+logsource:
+  product: windows
+  category: process_creation
+
+detection:
+  selection_proxy_binaries:
+    Image|endswith:
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+  selection_paths:
+    CommandLine|contains:
+      - '\ProgramData\'
+      - '\AppData\'
+  filter_cad_license_checker:
+    Image|endswith: '\regsvr32.exe'
+    ParentImage|endswith: '\sldworks.exe'
+    CommandLine|contains:
+      - '\AppData\Local\Temp\'
+      - 'LicenseCheck'
+  filter_deploy_tool:
+    Image|endswith:
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+    ParentImage|contains: '\Program Files\ResearchIT\Deploy\researchdeploy.exe'
+    CommandLine|contains: '\ProgramData\ResearchIT\pkg'
+  filter_WerSvcGroup:
+    Image|endswith: '\rundll32.exe'
+    CommandLine|contains: '\ProgramData\'
+    ParentImage|endswith: '\svchost.exe'
+    ParentCommandLine|contains:
+      - 'WerSvcGroup'
+      - 'svchost.exe'
+  condition: all of selection_* and not 1 of filter_*
+  
