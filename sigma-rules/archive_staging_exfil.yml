@@ -1,0 +1,71 @@
+title: Weapons Program Data Staged and Archived for Exfiltration
+id: 3f9a2b10-1e44-4a2b-9b0a-1a2b3c4d5e0b
+status: experimental
+description: Detects APT21 compressing classified design documents into a password-protected archive prior to exfiltration.
+author: rohith-nair
+
+references:
+    - https://attack.mitre.org/techniques/T1560/001/
+    - https://attack.mitre.org/techniques/T1074/001/
+
+tags:
+    - attack.collection
+    - attack.t1560.001
+    - attack.t1074.001
+
+logsource:
+  product: windows
+  category: process_creation
+
+detection:
+  selection_rar_archive:
+    Image|endswith: '\rar.exe'
+    CommandLine|contains: 
+            - '\Users\Public\'
+            - '*.sldprt' 
+            - '*.catpart'
+            - '*.dwg'
+            - '*.rar'
+  selection_7z_archive:
+    Image|endswith: '\7z.exe'
+    CommandLine|contains: 
+            - '\ProgramData\'
+            - '*.sldprt' 
+            - '*.catpart'
+            - '*.dwg'
+  selection_pwrshell_archive:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains: 
+            - 'Compress-Archive'
+            - '\Users\'
+            - '*.sldprt' 
+            - '*.catpart'
+            - '*.dwg'
+            - '*.zip'
+  filter_sldworks:
+    ParentImage|endswith: '\explorer.exe'
+    Image|endswith: '\sldworks.exe'
+    CommandLine|contains: 
+            - 'sldworks.exe'
+            - '*.sldprt' 
+            - '*.catpart'
+            - '*.dwg'
+  filter_svc_backup:
+    Image|endswith: '\7z.exe'
+    ParentImage|endswith: '\researchbackup.exe'
+    CommandLine|contains:
+            - '\Backups\nightly\'
+            - '*.sldprt' 
+            - '*.catpart'
+            - '*.dwg'
+  filter_sw_autobackup:
+    Image|endswith: 'C:\Program Files\7-Zip\7z.exe'
+    ParentImage|endswith: '\sldworks.exe'
+    CommandLine|contains:
+            - 'C:\ProgramData\\SOLIDWORKS\SW_AutoBackup\'
+            - '*.sldprt' 
+            - '*.catpart'
+            - '*.dwg'
+  condition: 1 of selection_* and not 1 of filter_*
+
+  level: high
