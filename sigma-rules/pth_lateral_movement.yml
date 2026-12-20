@@ -1,0 +1,57 @@
+title: Pass the Hash Lateral Movement to Classified Host
+id: 3f9a2b10-1e44-4a2b-9b0a-1a2b3c4d5e0a
+status: experimental
+description: Detects APT21 NTLM pass-the-hash logon followed by remote service creation.
+author: rohith-nair
+
+logsource:
+  product: windows
+  service: security
+
+references:
+    - https://attack.mitre.org/techniques/T1550/002/
+tags:
+    - attack.defense-evasion
+    - attack.lateral-movement
+    - attack.t1550.002
+
+detection:
+  selection_ntlm_hash:
+    EventID|contains: '4624'
+    LogonType|contains: '3'
+    AuthenticationPackageName|contains: 'NTLM'
+    KeyLength|contains: '0'
+    ComputerName|contains: 
+        - 'FS-CLASSIFIED01'
+        - 'FS-CLASSIFIED02'
+
+  selection_service_control_manager:
+    EventID|contains: '7045'
+    ComputerName|startswith: 
+        - 'FS-CLASSIFIED01'
+        - 'FS-CLASSIFIED02'
+
+  filter_legacy_mes:
+    EventID|contains: '4624'
+    LogonType|contains: '3'
+    AuthenticationPackageName|contains: 'NTLM'
+    KeyLength|contains: '0'
+    WorkstationName|startswith: 'MES-LEGACY01'
+
+  filter_cluster:
+    AccountName|contains: 'svc_cluster'
+    WorkstationName|contains:
+      - 'FS-CLASSIFIED01'
+      - 'FS-CLASSIFIED02'
+
+  filter_research_backup:
+    ServiceName|contains:
+      - 'ResearchBackupAgent'
+      - '\Program Files\ResearchBackup\agent.exe'
+
+  filter_research_patch:
+    ServiceFileName|contains:
+      - 'powershell.exe'
+      - '\Program Files\ResearchIT\Patch\apply.ps1'
+
+  condition: 1 of selection_* and not 1 of filter_*
